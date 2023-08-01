@@ -1,0 +1,29 @@
+# Gripper controller
+gripper_type: 'hand-e'
+hardware_control_loop:
+   loop_hz: 125
+
+## Settings for ros_control hardware interface
+hardware_interface:
+   joints:
+     - hande_left_finger_joint
+
+joint_state_controller:
+  type: joint_state_controller/JointStateController
+  publish_rate: 125  #100
+
+joint_position_controller:
+  type: position_controllers/GripperActionController #positition_controllers/GripperActionController #position_controllers/Robotiq2FActionController
+  joint: hande_left_finger_joint
+  constraints:
+    goal_time: 0.6
+    stopped_velocity_tolerance: 0.05
+    hande_left_finger_joint: {trajectory: 0.1, goal: 0.01}
+  stop_trajectory_duration: 0.5
+  state_publish_rate:  125
+  action_monitor_rate: 10
+
+joint_trajectory_controller:
+  type: position_controllers/JointTrajectoryController
+  joint:
+    - hande_left_finger_joint

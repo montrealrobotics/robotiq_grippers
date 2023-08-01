@@ -12,13 +12,13 @@
         <mechanicalReduction>1</mechanicalReduction>
       </actuator>
     </transmission>
-    
+
     <!-- <transmission name="${prefix}hande_right_finger_trans">
       <type>transmission_interface/SimpleTransmission</type>
-      <joint name="${prefix}hande_right_finger_joint">
+      <joint name="${prefix}hande_left_finger_joint">
         <hardwareInterface>hardware_interface/PositionJointInterface</hardwareInterface>
       </joint>
-      <actuator name="${prefix}hande_right_finger_motor">
+      <actuator name="${prefix}hande_left_finger_motor">
         <mechanicalReduction>1</mechanicalReduction>
       </actuator>
     </transmission> -->
