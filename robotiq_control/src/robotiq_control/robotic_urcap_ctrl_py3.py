@@ -13,6 +13,7 @@ from enum import Enum
 from robotiq_urcap_control.msg import Robotiq2FGripper_robot_input as inputMsg
 from robotiq_urcap_control.msg import Robotiq2FGripper_robot_output as outputMsg
 from std_msgs.msg import Int16
+from sensor_msgs.msg import JointState
 
 
 class RobotiqGripper:
@@ -288,6 +289,20 @@ class RobotiqGripper:
         # message.gCU  = self._get_var()  # current is not read by this package
         return message
 
+    def get_joint_state(self):
+        msg = JointState()
+        msg.header.stamp = rospy.Time.now()
+        msg.name = ["hande_left_finger_joint"]
+        pos = self._get_var(self.POS)
+        pos_meter = (pos/255) * 0.025 # Opening is 5cm. Half is 2.5cm
+        msg.position = [pos_meter]
+        # msg.velocity = [self._get_var(self.SPE)] # ONLY READS THE COMMAND, NOT THE ACTUAL VELOCITY?
+        # msg.effort = [self._get_var(self.FOR)]
+        msg.velocity = [0.0]
+        msg.effort = [0.0]
+
+        return msg
+
 
 def mainLoop(device):
     gripper = RobotiqGripper(robot_ip=device)
@@ -298,6 +313,7 @@ def mainLoop(device):
     # The Gripper status is published on the topic named 'Robotiq2FGripperRobotInput'
     pub = rospy.Publisher('Robotiq2FGripperRobotInput', inputMsg, queue_size=1)
     pub_gripper = rospy.Publisher('/robotiq_grip_gap', Int16, queue_size=1)
+    pub_joint_states = rospy.Publisher('/joint_states', JointState, queue_size=1)
 
     # The Gripper command is received from the topic named 'Robotiq2FGripperRobotOutput'
     rospy.Subscriber('Robotiq2FGripperRobotOutput', outputMsg, gripper.send_command)
@@ -309,6 +325,7 @@ def mainLoop(device):
         status = gripper.get_status()
         pub.publish(status)
         pub_gripper.publish(Int16(status.gPO))
+        pub_joint_states.publish(gripper.get_joint_state())
 
         # Wait a little
         rospy.sleep(0.05)
