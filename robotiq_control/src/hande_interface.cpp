@@ -28,6 +28,7 @@ public:
         jnt_pos_interface.registerHandle(pos_handle_b);
 
         registerInterface(&jnt_pos_interface);
+        ROS_INFO("Hande Interface Registered");
     }
 
 private:
@@ -39,9 +40,9 @@ private:
     double eff[2];
 };
 
-main()
+int main()
 {
-    HandeInterface interface;
+    HandeInterface interface = HandeInterface();
 //    controller_manager::ControllerManager cm(&robot);
 
     while (true)
@@ -50,9 +51,8 @@ main()
 //        robot.read();
 //        cm.update(robot.get_time(), robot.get_period());
 //        robot.write();
-//        sleep();
+        sleep(1.);
     }
+
+    return 0;
 }
-
-
-#endif //CATKIN_WS_HARDWARE_INTERFACE_H
