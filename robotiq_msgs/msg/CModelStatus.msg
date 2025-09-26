@@ -1,8 +1,8 @@
-uint8 gACT 
-uint8 gGTO 
-uint8 gSTA 
-uint8 gOBJ 
-uint8 gFLT
-uint8 gPR
-uint8 gPO
-uint8 gCU
+uint8 gact
+uint8 ggto
+uint8 gsta
+uint8 gobj
+uint8 gflt
+uint8 gpr
+uint8 gpo
+uint8 gcu

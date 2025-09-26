@@ -1,7 +1,7 @@
-uint8 rACT
-uint8 rGTO
-uint8 rATR
-uint8 rPR
-uint8 rSP
-uint8 rFR
+uint8 ract
+uint8 rgto
+uint8 ratr
+uint8 rpr
+uint8 rsp
+uint8 rfr
 

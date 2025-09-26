@@ -1,29 +1,28 @@
-cmake_minimum_required(VERSION 2.8.3)
+cmake_minimum_required(VERSION 3.5)
 project(robotiq_msgs)
 
-find_package(catkin REQUIRED COMPONENTS 
-  actionlib
-  actionlib_msgs
-  control_msgs
-  message_generation 
+find_package(ament_cmake REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
+find_package(action_msgs REQUIRED)
+find_package(control_msgs REQUIRED)
+
+set(msg_files
+  "msg/CModelCommand.msg"
+  "msg/CModelStatus.msg"
 )
 
-add_message_files(
-  FILES 
-  CModelCommand.msg 
-  CModelStatus.msg
+set(action_files
+  "action/CModelCommand.action"
 )
 
-add_action_files(
-  FILES
-  CModelCommand.action
+rosidl_generate_interfaces(${PROJECT_NAME}
+  ${msg_files}
+  ${action_files}
+  DEPENDENCIES action_msgs control_msgs
 )
 
-generate_messages(DEPENDENCIES actionlib_msgs control_msgs)
+ament_export_dependencies(rosidl_default_runtime)
 
-catkin_package(CATKIN_DEPENDS 
-  actionlib 
-  actionlib_msgs 
-  control_msgs 
-  message_runtime
-)
+ament_package()
+
+
