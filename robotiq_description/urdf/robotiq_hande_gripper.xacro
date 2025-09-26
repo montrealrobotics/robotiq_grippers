@@ -1,21 +1,21 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://ros.org/wiki/xacro"
        name="robotiq_hande_gripper" >
-
-  <gazebo>
-    <plugin name="gazebo_ros_control" filename="libgazebo_ros_control.so">
-      <!-- <robotNamespace>/</robotNamespace>
-      <robotSimType>gazebo_ros_control/DefaultRobotHWSim</robotSimType>
-      <legacyModeNS>true</legacyModeNS> -->
-    </plugin>
-
-  </gazebo>
+  <xacro:arg name="use_fake_hardware" default="true" />
+  <xacro:arg name="com_port" default="/dev/ttyUSB0" />
+  <xacro:arg name="parent" default="world" />
+  <xacro:arg name="x" default="0.0" />
+  <xacro:arg name="y" default="0.0" />
+  <xacro:arg name="z" default="0.5" />
+  <xacro:arg name="roll" default="0.0" />
+  <xacro:arg name="pitch" default="0.0" />
+  <xacro:arg name="yaw" default="0.0" />
 
   <!-- robotiq_hande_gripper -->
   <xacro:include filename="$(find robotiq_description)/urdf/robotiq_hande_gripper.urdf.xacro" />
 
 
-  <link name="gripper_root_link">
+  <!-- <link name="gripper_root_link">
     <visual>
       <origin xyz="0 0 0.005" rpy="0 0 0"/>
       <geometry>
@@ -35,19 +35,19 @@
            iyx = "0.000000" iyy = "0.000001" iyz = "0.000000"
            izx = "0.000000" izy = "0.000000" izz = "0.000001" />
     </inertial>
-  </link>
+  </link> -->
 
   <link name="world" />
 
-  <joint name="world_joint" type="fixed">
+  <!-- <joint name="world_joint" type="fixed">
     <parent link="world" />
     <child link = "gripper_root_link" />
     <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
-  </joint>
+  </joint> -->
 
   <!-- gripper -->
-  <xacro:robotiq_hande_gripper prefix="" parent="gripper_root_link" >
-    <origin xyz="0.0 0 0.005" rpy="0 0 0"/>
+  <xacro:robotiq_hande_gripper name="RobotiqHandeGripperHardwareInterface" prefix="" parent="$(arg parent)" use_fake_hardware="$(arg use_fake_hardware)" com_port="$(arg com_port)" >
+    <origin xyz="$(arg x) $(arg y) $(arg z)" rpy="$(arg roll) $(arg pitch) $(arg yaw)"/>
   </xacro:robotiq_hande_gripper>
 
 </robot>

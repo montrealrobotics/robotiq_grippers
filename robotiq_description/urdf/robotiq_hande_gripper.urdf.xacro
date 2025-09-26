@@ -1,13 +1,43 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://ros.org/wiki/xacro">
 
-  <!--
-  Author: Cristian Beltran
--->
+<xacro:macro name="robotiq_hande_gripper" params="
+        name
+        prefix
+        parent
+        *origin
+        sim_gazebo:=false
+        sim_isaac:=false
+        isaac_joint_commands:=/isaac_joint_commands
+        isaac_joint_states:=/isaac_joint_states
+        use_fake_hardware:=false
+        mock_sensor_commands:=false
+        include_ros2_control:=true
+        com_port:=/dev/ttyUSB0
+        gripper_speed_multiplier:=1.0
+        gripper_force_multiplier:=0.5
+        gripper_max_speed:=0.150
+        gripper_max_force:=235.0
+        gripper_closed_position:=0.7929">
 
-  <xacro:include filename="$(find robotiq_description)/urdf/robotiq_hande_gripper.transmission.xacro" />
-  
-  <xacro:macro name="robotiq_hande_gripper" params="prefix parent *origin">
+    <xacro:include filename="$(find robotiq_description)/urdf/hande.ros2_control.xacro" />
+    <!-- if we are simulating or directly communicating with the gripper we need a ros2 control instance -->
+    <xacro:if value="${include_ros2_control}">
+        <xacro:robotiq_hande_gripper_ros2_control
+            name="${name}" prefix="${prefix}"
+            sim_gazebo="${sim_gazebo}"
+            sim_isaac="${sim_isaac}"
+            isaac_joint_commands="${isaac_joint_commands}"
+            isaac_joint_states="${isaac_joint_states}"
+            use_fake_hardware="${use_fake_hardware}"
+            mock_sensor_commands="${mock_sensor_commands}"
+            com_port="${com_port}"
+            gripper_speed_multiplier="${gripper_speed_multiplier}"
+            gripper_force_multiplier="${gripper_force_multiplier}"
+            gripper_max_speed="${gripper_max_speed}"
+            gripper_max_force="${gripper_max_force}"
+            gripper_closed_position="${gripper_closed_position}"/>
+    </xacro:if>
 
     <joint name="${prefix}robotiq_hande_base_joint" type="fixed">
       <parent link="${parent}"/>
@@ -41,7 +71,7 @@
       <inertial>
         <origin rpy="0 0 0" xyz="0.02262 -0.00759 0.00738"/>
         <mass value="0.03804"/>
-        <inertia ixx="13567E-9" ixy="1849E-9" ixz="3622E-9" iyy="15784E-9" iyz="3616E-9" izz="7478E-9"/>
+        <inertia ixx="1E-9" ixy="0.0" ixz="0.0" iyy="1E-9" iyz="0.0" izz="1E-9"/>
       </inertial>
       <visual>
         <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -63,7 +93,7 @@
       <inertial>
         <origin rpy="0 0 0" xyz="-0.02262 0.00759 0.00738"/>
         <mass value="0.03804"/>
-        <inertia ixx="13567E-9" ixy="1849E-9" ixz="-3622E-9" iyy="15784E-9" iyz="-3616E-9" izz="7478E-9"/>
+        <inertia ixx="1E-9" ixy="0.0" ixz="0.0" iyy="1E-9" iyz="0.0" izz="1E-9"/>
       </inertial>
       <visual>
         <origin rpy="0 0 0" xyz="0 0 0"/>
@@ -122,8 +152,6 @@
         <mu2>1.0</mu2>
         <minDepth>0.001</minDepth>
       </gazebo>
-    
-    <xacro:robotiq_hande_gripper_transmission prefix="${prefix}" />
 
   </xacro:macro>
 </robot>

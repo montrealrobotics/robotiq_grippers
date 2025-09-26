@@ -1,17 +1,45 @@
-cmake_minimum_required(VERSION 2.8.3)
+cmake_minimum_required(VERSION 3.8)
 project(robotiq_description)
 
-find_package(catkin REQUIRED COMPONENTS
-  # openrave_catkin
+# Default to C99
+if(NOT CMAKE_C_STANDARD)
+  set(CMAKE_C_STANDARD 99)
+endif()
+
+# Default to C++17
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 17)
+endif()
+
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+find_package(ament_cmake REQUIRED)
+
+install(DIRECTORY launch/
+  DESTINATION share/${PROJECT_NAME}/launch/
+  FILES_MATCHING PATTERN "*.py" PATTERN "*.launch.py"
 )
 
-catkin_package()
+install(DIRECTORY meshes/
+  DESTINATION share/${PROJECT_NAME}/meshes/
+  FILES_MATCHING PATTERN "*.stl" PATTERN "*.dae" PATTERN "*.obj" PATTERN "*.ply"
+)
 
-install(DIRECTORY launch meshes urdf DESTINATION
-                                            ${CATKIN_PACKAGE_SHARE_DESTINATION})
+install(DIRECTORY urdf/
+  DESTINATION share/${PROJECT_NAME}/urdf/
+  FILES_MATCHING PATTERN "*.urdf" PATTERN "*.xacro"
+)
 
-# Add the meshes to the OpenRAVE path
-install(DIRECTORY meshes
-                  DESTINATION ${OpenRAVE_DEVEL_DIR}/${OpenRAVE_DATA_DIR}/robots)
-install(DIRECTORY meshes
-                DESTINATION ${OpenRAVE_INSTALL_DIR}/${OpenRAVE_DATA_DIR}/robots)
+install(DIRECTORY config/
+  DESTINATION share/${PROJECT_NAME}/config/
+  FILES_MATCHING PATTERN "*.rviz"
+)
+
+if(BUILD_TESTING)
+  find_package(ament_lint_auto REQUIRED)
+  ament_lint_auto_find_test_dependencies()
+endif()
+
+ament_package()
