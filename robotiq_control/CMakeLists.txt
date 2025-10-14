@@ -1,8 +1,19 @@
-cmake_minimum_required(VERSION 2.8.3)
+cmake_minimum_required(VERSION 3.5)
 project(robotiq_control)
 
-find_package(catkin REQUIRED COMPONENTS rospy)
+find_package(ament_cmake REQUIRED)
+find_package(rclpy REQUIRED)
 
-catkin_python_setup()
+install(DIRECTORY launch
+    DESTINATION share/${PROJECT_NAME}
+)
 
-catkin_package()
+ament_python_install_package(${PROJECT_NAME})
+
+install(PROGRAMS
+  robotiq_control/robotic_urcap_ctrl_py3.py
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+
+ament_package()

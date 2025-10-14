@@ -1,10 +1,10 @@
 import os
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction, SetEnvironmentVariable
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction, SetEnvironmentVariable, RegisterEventHandler
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, Command, FindExecutable
-
+from launch.event_handlers import OnProcessExit
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
@@ -13,14 +13,18 @@ from ament_index_python.packages import get_package_share_directory
 
 def launch_setup(context, *args, **kwargs):
     mesh_path = FindPackageShare('robotiq_description').perform(context)
-
     share_path = os.path.dirname(mesh_path)
-    paused = LaunchConfiguration('paused')
-    debug = LaunchConfiguration('debug')
-    gui = LaunchConfiguration('gui')
-    rate = LaunchConfiguration('rate')
+    launch_rviz = LaunchConfiguration("launch_rviz")
     world_file = LaunchConfiguration('world_file')
+    controllers_file = LaunchConfiguration("controllers_file")
 
+    initial_joint_controllers = PathJoinSubstitution(
+        [FindPackageShare('robotiq_gazebo'), "config", controllers_file]
+    )
+    
+    rviz_config_file = PathJoinSubstitution(
+        [FindPackageShare('robotiq_description'), "config", "robotiq_85.rviz"]
+    )
     robot_description_content = Command([
         PathJoinSubstitution([FindExecutable(name="xacro")]),
         " ",
@@ -28,10 +32,46 @@ def launch_setup(context, *args, **kwargs):
             [FindPackageShare('robotiq_description'),
             'urdf',
             'robotiq_85_gripper.xacro'
-        ])
+        ]),
+        " ",
+        "simulation_controllers:=",
+        initial_joint_controllers,
     ])
-
     robot_description = {'robot_description': ParameterValue(robot_description_content, value_type=str)}
+
+    rviz_node = Node(
+        package="rviz2",
+        executable="rviz2",
+        name="rviz2",
+        output="log",
+        arguments=["-d", rviz_config_file],
+        condition=IfCondition(launch_rviz),
+    )
+    joint_state_broadcaster_spawner = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=["joint_state_broadcaster", "--controller-manager", "/controller_manager"],
+    )
+    # Delay rviz start after `joint_state_broadcaster`
+    delay_rviz_after_joint_state_broadcaster_spawner = RegisterEventHandler(
+        event_handler=OnProcessExit(
+            target_action=joint_state_broadcaster_spawner,
+            on_exit=[rviz_node],
+        ),
+    )
+
+    robot_state_publisher_node = Node(
+        package="robot_state_publisher",
+        executable="robot_state_publisher",
+        output="both",
+        parameters=[{"use_sim_time": True}, robot_description],
+    )
+
+    gripper_spawner = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=["robotiq_gripper_controller", "--controller-manager", "/controller_manager"],
+    )
 
     gz_spawn_entity = Node(
         package="ros_gz_sim",
@@ -53,31 +93,25 @@ def launch_setup(context, *args, **kwargs):
 
     return [
         SetEnvironmentVariable(name='IGN_GAZEBO_RESOURCE_PATH', value=share_path),
+        robot_state_publisher_node,
+        delay_rviz_after_joint_state_broadcaster_spawner,
         gz_spawn_entity,
         gz_launch_description_with_gui,
+        joint_state_broadcaster_spawner,
+        gripper_spawner,
     ]
 
 def generate_launch_description():
     declared_arguments = [
         DeclareLaunchArgument(
-            'paused',
-            default_value='false',
-            description='Start Gazebo in paused state'
+            "launch_rviz",
+            default_value="true",
+            description="Launch RViz?"
         ),
         DeclareLaunchArgument(
-            'debug',
-            default_value='false',
-            description='Start Gazebo in debug mode'
-        ),
-        DeclareLaunchArgument(
-            'gui',
-            default_value='true',
-            description='Start Gazebo with GUI'
-        ),
-        DeclareLaunchArgument(
-            'rate',
-            default_value='125',
-            description='Update rate'
+            "controllers_file",
+            default_value="robotiq_gazebo_controllers.yaml",
+            description="YAML file with the controllers configuration.",
         ),
         DeclareLaunchArgument(
                 'world_file',

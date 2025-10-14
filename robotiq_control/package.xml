@@ -1,21 +1,27 @@
-<package>
+<?xml version="1.0"?>
+<package format="3">
   <name>robotiq_control</name>
   <version>0.1.0</version>
   <description>The robotiq_control package</description>
   
   <maintainer email="fsuarez.ruiz@pmail.ntu.edu.sg">Francisco Suarez Ruiz</maintainer>
+
   <license>BSD</license>
+
   <author email="fsuarez.ruiz@pmail.ntu.edu.sg">Francisco Suarez Ruiz</author>
   <url type="website">https://github.com/crigroup/robotiq</url>
   <url type="bugtracker">https://github.com/crigroup/robotiq/issues</url>
   <url type="repository">https://github.com/crigroup/robotiq</url>
   
-  <buildtool_depend>catkin</buildtool_depend>
-  <build_depend>rospy</build_depend>
-  <build_depend>gripper_action_controller</build_depend>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <build_depend>rclpy</build_depend>
   
-  <run_depend>python3-pymodbus</run_depend>
-  <run_depend>robotiq_description</run_depend>
-  <run_depend>robotiq_msgs</run_depend>
-  <run_depend>gripper_action_controller</run_depend>
+  <exec_depend>python3-pymodbus</exec_depend>
+  <exec_depend>robotiq_description</exec_depend>
+  <exec_depend>robotiq_msgs</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+
 </package>
