@@ -32,8 +32,8 @@ install(DIRECTORY urdf/
   FILES_MATCHING PATTERN "*.urdf" PATTERN "*.xacro"
 )
 
-install(DIRECTORY config/
-  DESTINATION share/${PROJECT_NAME}/config/
+install(DIRECTORY rviz/
+  DESTINATION share/${PROJECT_NAME}/rviz/
   FILES_MATCHING PATTERN "*.rviz"
 )
 

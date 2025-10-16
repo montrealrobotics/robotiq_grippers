@@ -110,7 +110,7 @@ def generate_launch_description():
         ),
         DeclareLaunchArgument(
             "controllers_file",
-            default_value="robotiq_gazebo_controllers.yaml",
+            default_value="robotiq_2f85_gazebo_controllers.yaml",
             description="YAML file with the controllers configuration.",
         ),
         DeclareLaunchArgument(
